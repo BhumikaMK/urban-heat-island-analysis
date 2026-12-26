@@ -9,6 +9,7 @@ from components.heat_map_page import render_heat_map_page
 from components.visualization_page import render_visualization_page
 from components.metric_cards import render_metric_cards
 import streamlit as st
+from backend.analysis import area_averages
 
 from components.sidebar import render_sidebar
 
@@ -95,8 +96,8 @@ if selected_page == "Overview":
     # Header component
     render_header()
 
-    # Temperature metric cards
-    render_metric_cards()
+    # Empty slot: filled after the upload is processed
+    cards = st.empty()
 
     st.divider()
 
@@ -138,12 +139,28 @@ if selected_page == "Overview":
 
             st.success("Dataset validation successful!")
 
+            # Remove exact duplicate rows
+            df = df.drop_duplicates().reset_index(drop=True)
             st.session_state["validated_df"] = df
 
             render_dataset_info(uploaded_file)
 
             render_dataset_summary(df)
 
+    # Fill the temperature cards
+    df = st.session_state["validated_df"]
+
+    with cards.container():
+        if df is None:
+            render_metric_cards()
+        else:
+            result = area_averages(df)
+            render_metric_cards(
+                *[
+                    "-- °C" if value is None else f"{value:.1f} °C"
+                    for value in result.values()
+                ]
+            )
 
     # Session State verification
 
