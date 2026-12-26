@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import pydeck as pdk
@@ -129,6 +128,10 @@ def render_heat_map_page(df=None):
         get_position="[longitude, latitude]",
         get_fill_color="colour",
         get_radius=180,
+        stroked=True,
+        # Ring colour shows the area type
+        get_line_color="area_type === 'green' ? [20, 150, 90] : [30, 30, 30]",
+        line_width_min_pixels=3,
         radius_min_pixels=6,
         radius_max_pixels=18,
         pickable=True,
@@ -169,7 +172,8 @@ def render_heat_map_page(df=None):
         "Blue: Below 25°C | "
         "Yellow: 25–30°C | "
         "Orange: 30–35°C | "
-        "Red: Above 35°C"
+        "Red: Above 35°C | "
+        "Green ring: green site | Dark ring: built-up site"
     )
 
     st.divider()

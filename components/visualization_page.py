@@ -1,187 +1,77 @@
-
+import plotly.express as px
 import streamlit as st
-import pandas as pd
+
+from backend.analysis import daily_trend, filter_data, location_summary
+
+COLOURS = {"Built-up": "#f28c38", "Green": "#2ec4a6"}
+TEMP = "Surface or recorded temperature (°C)"
+
+
+def _show(fig, title):
+    st.subheader(title)
+    fig.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        legend_title_text="", margin=dict(t=40, b=10), height=380,
+        legend=dict(orientation="h", y=1.12, x=0)
+    )
+    st.plotly_chart(fig, width="stretch")
 
 
 def render_visualization_page(df=None):
 
-    st.title("📊 Temperature Visualizations")
+    st.title("Temperature analysis")
 
-    st.caption(
-        "Explore temperature patterns and compare "
-        "built-up and green areas across Bengaluru."
-    )
-
-    st.divider()
-
-    # Check dataset availability
     if df is None or df.empty:
-
-        st.warning(
-            "Please upload and validate a temperature dataset "
-            "from the Overview page to view visualizations."
-        )
+        st.warning("Please upload a temperature dataset on the Overview page.")
         return
 
-    # Prepare dataset
-   
-    # Prepare dataset
-    df = df.copy()
-
-    df["temperature_c"] = pd.to_numeric(
-        df["temperature_c"], errors="coerce"
-    )
-
-    df["date"] = pd.to_datetime(
-        df["date"], errors="coerce"
-    )
-
-    # Check available dates
-    st.write(
-        "Number of unique dates:",
-        df["date"].nunique()
-    )
-
-    st.write(
-        "Available dates:",
-        sorted(df["date"].dropna().astype(str).unique())
-    )
-
-    df["area_type"] = (
-        df["area_type"]
-        .astype(str)
-        .str.strip()
-        .str.lower()
-    )
-
-    df = df.dropna(
-        subset=["temperature_c", "date", "location"]
-    )
-
-
-    # --------------------------------
-    # ANALYSIS FILTERS
-    # --------------------------------
-
-    st.subheader("🔎 Analysis Filters")
-
     col1, col2 = st.columns(2)
+    location = col1.selectbox(
+        "Select Location",
+        ["All Locations"] + sorted(df["location"].unique().tolist())
+    )
+    area = col2.selectbox("Select Area Type", ["All Areas", "Built-up", "Green"])
 
-    with col1:
-
-        locations = ["All Locations"] + sorted(
-            df["location"].unique().tolist()
-        )
-
-        selected_location = st.selectbox(
-            "Select Location",
-            locations
-        )
-
-    with col2:
-
-        area_types = [
-            "All Areas",
-            "Built-up",
-            "Green"
-        ]
-
-        selected_area = st.selectbox(
-            "Select Area Type",
-            area_types
-        )
-
-    filtered_df = df.copy()
-
-    if selected_location != "All Locations":
-
-        filtered_df = filtered_df[
-            filtered_df["location"] == selected_location
-        ]
-
-    if selected_area != "All Areas":
-
-        filtered_df = filtered_df[
-            filtered_df["area_type"] == selected_area.lower()
-        ]
-
-    if filtered_df.empty:
-
+    data = filter_data(df, location, area)
+    if data.empty:
         st.warning("No records match the selected filters.")
         return
 
-    st.divider()
+    a, b, c = st.columns(3)
+    a.metric("Average", f"{data['temperature_c'].mean():.1f} °C")
+    b.metric("Maximum", f"{data['temperature_c'].max():.1f} °C")
+    c.metric("Minimum", f"{data['temperature_c'].min():.1f} °C")
 
-    # --------------------------------
-    # TEMPERATURE COMPARISON
-    # --------------------------------
+    labels = {"temperature_c": TEMP, "value": TEMP, "area_type": "Area type",
+              "date": "Date", "location": "Location"}
 
-    st.subheader("🌡️ Built-up vs Green Temperature")
+    means = data.groupby("area_type", as_index=False)["temperature_c"].mean()
+    left, right = st.columns(2)
+    with left:
+        _show(px.bar(means, x="area_type", y="temperature_c",
+                     color="area_type", color_discrete_map=COLOURS,
+                     labels=labels), "Built-up vs green")
+    with right:
+        _show(px.box(data, x="area_type", y="temperature_c",
+                     color="area_type", color_discrete_map=COLOURS,
+                     points="all", labels=labels), "Temperature distribution")
 
-    comparison = (
-        filtered_df.groupby("area_type")["temperature_c"]
-        .mean()
-        .rename("Average Temperature (°C)")
-    )
+    trend = px.line(daily_trend(data), markers=True,
+                    color_discrete_map=COLOURS, labels=labels)
+    trend.update_traces(connectgaps=True, hovertemplate="%{y:.1f} °C")
+    trend.update_layout(hovermode="x unified")
+    _show(trend, "Built-up and green temperatures over time")
 
-    st.bar_chart(comparison)
+    by_place = data.groupby(
+        ["location", "area_type"], as_index=False)["temperature_c"].mean()
+    _show(px.bar(by_place, x="location", y="temperature_c", color="area_type",
+                 barmode="group", color_discrete_map=COLOURS, labels=labels),
+          "Comparison by location")
 
-    # --------------------------------
-    # TEMPERATURE TRENDS
-    # --------------------------------
-
-    st.divider()
-
-    st.subheader("📈 Temperature Trends Over Time")
-
-    trends = (
-        filtered_df.groupby(
-            ["date", "area_type"]
-        )["temperature_c"]
-        .mean()
-        .unstack()
-        .sort_index()
-    )
-
-    st.line_chart(trends)
-
-    # --------------------------------
-    # LOCATION-WISE ANALYSIS
-    # --------------------------------
-
-    st.divider()
-
-    st.subheader("📍 Location-wise Temperature Analysis")
-
-    location_analysis = (
-        filtered_df.groupby("location")["temperature_c"]
-        .mean()
-        .sort_values(ascending=False)
-    )
-
-    st.bar_chart(location_analysis)
-
-    # --------------------------------
-    # SUMMARY
-    # --------------------------------
-
-    st.divider()
-
-    st.subheader("📋 Temperature Summary")
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric(
-        "Average Temperature",
-        f"{filtered_df['temperature_c'].mean():.2f} °C"
-    )
-
-    col2.metric(
-        "Maximum Temperature",
-        f"{filtered_df['temperature_c'].max():.2f} °C"
-    )
-
-    col3.metric(
-        "Minimum Temperature",
-        f"{filtered_df['temperature_c'].min():.2f} °C"
-    )
+    gaps = location_summary(data).dropna(subset=["Difference"])
+    if not gaps.empty:
+        _show(px.bar(gaps, x="Difference", y="location", orientation="h",
+                     color_discrete_sequence=["#f28c38"],
+                     labels={"Difference": "Built-up minus green (°C)",
+                             "location": "Location"}),
+              "Temperature difference")
