@@ -6,8 +6,10 @@ A Streamlit dashboard that compares temperatures between built-up and green area
 - CSV upload with data validation
 - Average temperature of built-up and green areas
 - Data quality warnings
-- Downloadable PDF location report
+- Temperature comparison, trend and location charts
+- Bengaluru heat map
 - Hotspots and recommendations
+- PDF report with tables, chart, hotspots and recommendations
 
 ## In progress
 - Temperature charts
