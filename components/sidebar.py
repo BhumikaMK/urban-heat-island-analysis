@@ -28,6 +28,7 @@ def render_sidebar():
                 "Visualizations",
                 "Bengaluru Heat Map",
                 "Recommendations",
+                "Cooling Simulator",
                 "About"
             ],
             label_visibility="collapsed"

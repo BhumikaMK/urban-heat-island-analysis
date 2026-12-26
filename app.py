@@ -12,6 +12,7 @@ from components.heat_map_page import render_heat_map_page
 from components.visualization_page import render_visualization_page
 from components.metric_cards import render_metric_cards
 from components.sidebar import render_sidebar
+from components.simulator_page import render_simulator_page
 
 from backend.analysis import area_averages, location_summary, quality_warnings
 from backend.report import build_pdf
@@ -237,6 +238,17 @@ elif selected_page == "Recommendations":
     df = st.session_state.get("validated_df")
 
     render_recommendations_page(df)
+
+
+# --------------------------------
+# COOLING SIMULATOR PAGE
+# --------------------------------
+
+elif selected_page == "Cooling Simulator":
+
+    df = st.session_state.get("validated_df")
+
+    render_simulator_page(df)
 
 
 # --------------------------------
