@@ -9,7 +9,8 @@ from components.heat_map_page import render_heat_map_page
 from components.visualization_page import render_visualization_page
 from components.metric_cards import render_metric_cards
 import streamlit as st
-from backend.analysis import area_averages
+from backend.analysis import area_averages, location_summary, quality_warnings
+from backend.report import build_pdf
 
 from components.sidebar import render_sidebar
 
@@ -139,13 +140,13 @@ if selected_page == "Overview":
 
             st.success("Dataset validation successful!")
 
-            # Remove exact duplicate rows
             df = df.drop_duplicates().reset_index(drop=True)
             st.session_state["validated_df"] = df
 
             render_dataset_info(uploaded_file)
 
             render_dataset_summary(df)
+
 
     # Fill the temperature cards
     df = st.session_state["validated_df"]
@@ -171,6 +172,18 @@ if selected_page == "Overview":
         st.write(
             "Stored records:",
             len(st.session_state["validated_df"])
+        )
+
+        for message in quality_warnings(st.session_state["validated_df"]):
+            st.warning(message)
+
+        report = location_summary(st.session_state["validated_df"])
+
+        st.download_button(
+            "Download location report (PDF)",
+            data=build_pdf(report),
+            file_name="location_report.pdf",
+            mime="application/pdf"
         )
 
 # --------------------------------
