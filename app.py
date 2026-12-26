@@ -1,4 +1,3 @@
-
 import streamlit as st
 
 from components.dataset_info import render_dataset_info
@@ -12,6 +11,8 @@ from components.heat_map_page import render_heat_map_page
 from components.visualization_page import render_visualization_page
 from components.metric_cards import render_metric_cards
 from components.sidebar import render_sidebar
+from components.date_filter import render_date_filter
+from components.heat_layer import render_heat_layer
 
 from backend.analysis import area_averages, location_summary, quality_warnings
 from backend.report import build_pdf
@@ -84,6 +85,9 @@ st.markdown(
 # --------------------------------
 
 selected_page = render_sidebar()
+
+# Dataset limited to the dates chosen in the sidebar
+page_df = render_date_filter(st.session_state["validated_df"])
 
 
 # --------------------------------
@@ -212,7 +216,7 @@ if selected_page == "Overview":
 
 elif selected_page == "Visualizations":
 
-    df = st.session_state.get("validated_df")
+    df = page_df
 
     render_visualization_page(df)
 
@@ -223,9 +227,11 @@ elif selected_page == "Visualizations":
 
 elif selected_page == "Bengaluru Heat Map":
 
-    df = st.session_state.get("validated_df")
+    df = page_df
 
     render_heat_map_page(df)
+
+    render_heat_layer()
 
 
 # --------------------------------
@@ -234,7 +240,7 @@ elif selected_page == "Bengaluru Heat Map":
 
 elif selected_page == "Recommendations":
 
-    df = st.session_state.get("validated_df")
+    df = page_df
 
     render_recommendations_page(df)
 
