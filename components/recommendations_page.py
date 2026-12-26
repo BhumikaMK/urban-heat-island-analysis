@@ -1,5 +1,10 @@
+
 import streamlit as st
 import pandas as pd
+
+from backend.geospatial import get_hotspots
+from backend.recommendations import get_recommendations
+
 
 def render_recommendations_page(df=None):
 
@@ -13,19 +18,14 @@ def render_recommendations_page(df=None):
     st.divider()
 
     # Check dataset availability
-
     if df is None or df.empty:
-
         st.warning(
             "Please upload and validate a temperature "
             "dataset from the Overview page."
         )
-
         return
 
-    st.success(
-        f"Dataset connected successfully: {len(df)} records."
-    )
+    st.success(f"Dataset connected successfully: {len(df)} records.")
 
     # Introduction
     st.subheader("Reducing Urban Heat")
@@ -46,9 +46,7 @@ def render_recommendations_page(df=None):
     col1, col2 = st.columns(2)
 
     with col1:
-
         st.markdown("### 🌳 Urban Greening")
-
         st.write(
             """
             - Increase tree plantation.
@@ -59,9 +57,7 @@ def render_recommendations_page(df=None):
         )
 
     with col2:
-
         st.markdown("### 🏢 Sustainable Buildings")
-
         st.write(
             """
             - Use reflective roofing materials.
@@ -76,9 +72,7 @@ def render_recommendations_page(df=None):
     col3, col4 = st.columns(2)
 
     with col3:
-
         st.markdown("### 🛣️ Cool Infrastructure")
-
         st.write(
             """
             - Use cool pavement materials.
@@ -88,9 +82,7 @@ def render_recommendations_page(df=None):
         )
 
     with col4:
-
         st.markdown("### 💧 Water Management")
-
         st.write(
             """
             - Develop urban water bodies.
@@ -110,25 +102,13 @@ def render_recommendations_page(df=None):
         st.metric("Total Observations", len(df))
 
     with col2:
-        st.metric(
-            "Unique Locations",
-            df["location"].nunique()
-        )
+        st.metric("Unique Locations", df["location"].nunique())
 
     with col3:
-        st.metric(
-            "Area Types",
-            df["area_type"].nunique()
-        )
+        st.metric("Area Types", df["area_type"].nunique())
 
     st.divider()
 
-    
-    # --------------------------------
-    # DATA-DRIVEN RECOMMENDATIONS
-    # --------------------------------
-
-   
     # --------------------------------
     # DATA-DRIVEN RECOMMENDATIONS
     # --------------------------------
@@ -159,7 +139,8 @@ def render_recommendations_page(df=None):
 
     else:
 
-        # 1. Calculate average temperature for each location
+        # 1. Urban Heat Priority Analysis
+
         location_analysis = (
             analysis_df.groupby(
                 ["location", "area_type"]
@@ -178,7 +159,6 @@ def render_recommendations_page(df=None):
 
                 hottest_location = built_data.idxmax()
                 hottest_temperature = built_data.max()
-
                 overall_built_average = built_data.mean()
 
                 st.metric(
@@ -204,7 +184,8 @@ def render_recommendations_page(df=None):
                         "streets and heat-absorbing surfaces."
                     )
 
-        # 2. Compare built-up and green temperatures by location
+        # 2. Built-up vs Green Comparison
+
         st.divider()
 
         st.markdown("### 2. Built-up vs Green Area Comparison")
@@ -274,7 +255,8 @@ def render_recommendations_page(df=None):
                 "for location-level temperature comparisons."
             )
 
-        # 3. Examine green spaces
+        # 3. Green Space Temperature Assessment
+
         st.divider()
 
         st.markdown("### 3. Green Space Temperature Assessment")
@@ -287,12 +269,9 @@ def render_recommendations_page(df=None):
 
                 hottest_green = green_data.idxmax()
                 hottest_green_temp = green_data.max()
-
                 green_average = green_data.mean()
 
-                green_difference = (
-                    hottest_green_temp - green_average
-                )
+                green_difference = hottest_green_temp - green_average
 
                 st.metric(
                     "Highest Green Area Temperature",
@@ -325,7 +304,8 @@ def render_recommendations_page(df=None):
 
             st.info("No green-area temperature records are available.")
 
-        # 4. Overall findings
+        # 4. Overall Temperature Findings
+
         st.divider()
 
         st.markdown("### 4. Overall Temperature Findings")
@@ -344,3 +324,41 @@ def render_recommendations_page(df=None):
             f"The lowest individual recorded temperature was "
             f"{analysis_df['temperature_c'].min():.2f} °C."
         )
+
+    # --------------------------------
+    # BACKEND-GENERATED RECOMMENDATIONS
+    # --------------------------------
+
+    st.divider()
+
+    st.subheader("Backend-generated Recommendations")
+
+    recommendations = get_recommendations(df)
+
+    st.dataframe(
+        recommendations.rename(
+            columns={
+                "location": "Location",
+                "Difference": "Gap (°C)"
+            }
+        ).round(1),
+        hide_index=True,
+    )
+
+    # --------------------------------
+    # BUILT-UP HOTSPOTS
+    # --------------------------------
+
+    st.subheader("Built-up Hotspots")
+
+    hotspots = get_hotspots(df)
+
+    st.dataframe(
+        hotspots[["location", "temperature_c"]].rename(
+            columns={
+                "location": "Location",
+                "temperature_c": "Temperature (°C)"
+            }
+        ).round(1),
+        hide_index=True,
+    )

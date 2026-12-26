@@ -1,4 +1,6 @@
 
+import streamlit as st
+
 from components.dataset_info import render_dataset_info
 from components.data_upload import render_data_upload
 from components.dataset_summary import render_dataset_summary
@@ -11,7 +13,8 @@ from components.visualization_page import render_visualization_page
 from components.metric_cards import render_metric_cards
 from components.sidebar import render_sidebar
 
-import streamlit as st
+from backend.analysis import area_averages, location_summary, quality_warnings
+from backend.report import build_pdf
 
 
 # --------------------------------
@@ -91,7 +94,8 @@ if selected_page == "Overview":
 
     render_header()
 
-    render_metric_cards()
+    # Placeholder for temperature metric cards
+    cards = st.empty()
 
     st.divider()
 
@@ -132,11 +136,31 @@ if selected_page == "Overview":
 
             st.success("Dataset validation successful!")
 
+            df = df.drop_duplicates().reset_index(drop=True)
             st.session_state["validated_df"] = df
 
             render_dataset_info(uploaded_file)
 
             render_dataset_summary(df)
+
+    # Fill the temperature cards
+
+    df = st.session_state["validated_df"]
+
+    with cards.container():
+
+        if df is None:
+            render_metric_cards()
+
+        else:
+            result = area_averages(df)
+
+            render_metric_cards(
+                *[
+                    "-- °C" if value is None else f"{value:.1f} °C"
+                    for value in result.values()
+                ]
+            )
 
     # Currently Loaded Dataset
 
@@ -164,6 +188,22 @@ if selected_page == "Overview":
         with col2:
             st.write("**Total Records**")
             st.write(len(stored_df))
+
+        # Data quality warnings
+
+        for message in quality_warnings(stored_df):
+            st.warning(message)
+
+        # Downloadable location report
+
+        report = location_summary(stored_df)
+
+        st.download_button(
+            "Download location report (PDF)",
+            data=build_pdf(report),
+            file_name="location_report.pdf",
+            mime="application/pdf"
+        )
 
 
 # --------------------------------
