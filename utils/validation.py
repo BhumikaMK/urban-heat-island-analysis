@@ -1,4 +1,5 @@
 import pandas as pd
+from datetime import date
 from io import BytesIO
 
 from backend.data_contract import (
@@ -150,5 +151,19 @@ def validate_csv(uploaded_file):
         errors.append(
             "Date contains invalid values."
         )
+
+    # Reject future dates
+
+    elif (df["date"].dt.strftime("%Y-%m-%d") > date.today().isoformat()).any():
+
+        errors.append("Date cannot be in the future.")
+
+    # Reject impossible temperatures
+
+    temperature = df["temperature_c"]
+
+    if ((temperature < -10) | (temperature > 60)).any():
+
+        errors.append("temperature_c must be between -10 and 60.")
 
     return df, errors

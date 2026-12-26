@@ -46,3 +46,27 @@ def daily_trend(df):
         values="temperature_c",
         aggfunc="mean",
     )
+
+
+def clean_data(df):
+    """Remove rows that are exact copies."""
+    return df.drop_duplicates().reset_index(drop=True)
+
+
+def quality_warnings(df):
+    """Problems that don't block the upload but could mislead."""
+    warnings = []
+
+    types = df.groupby("location")["area_type"].nunique()
+    for location in types[types < 2].index:
+        warnings.append(f"{location} needs both Built-up and Green readings.")
+
+    # Rough box around Bengaluru
+    inside = (
+        df["latitude"].between(12.7, 13.3)
+        & df["longitude"].between(77.3, 77.9)
+    )
+    if not inside.all():
+        warnings.append(f"{(~inside).sum()} record(s) are outside Bengaluru.")
+
+    return warnings
