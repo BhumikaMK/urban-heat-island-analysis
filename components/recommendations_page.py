@@ -1,5 +1,8 @@
 import streamlit as st
 
+from backend.geospatial import get_hotspots
+from backend.recommendations import get_recommendations
+
 
 def render_recommendations_page(df=None):
 
@@ -13,19 +16,14 @@ def render_recommendations_page(df=None):
     st.divider()
 
     # Check dataset availability
-
     if df is None or df.empty:
-
         st.warning(
             "Please upload and validate a temperature "
             "dataset from the Overview page."
         )
-
         return
 
-    st.success(
-        f"Dataset connected successfully: {len(df)} records."
-    )
+    st.success(f"Dataset connected successfully: {len(df)} records.")
 
     # Introduction
     st.subheader("Reducing Urban Heat")
@@ -46,9 +44,7 @@ def render_recommendations_page(df=None):
     col1, col2 = st.columns(2)
 
     with col1:
-
         st.markdown("### 🌳 Urban Greening")
-
         st.write(
             """
             - Increase tree plantation.
@@ -59,9 +55,7 @@ def render_recommendations_page(df=None):
         )
 
     with col2:
-
         st.markdown("### 🏢 Sustainable Buildings")
-
         st.write(
             """
             - Use reflective roofing materials.
@@ -76,9 +70,7 @@ def render_recommendations_page(df=None):
     col3, col4 = st.columns(2)
 
     with col3:
-
         st.markdown("### 🛣️ Cool Infrastructure")
-
         st.write(
             """
             - Use cool pavement materials.
@@ -88,9 +80,7 @@ def render_recommendations_page(df=None):
         )
 
     with col4:
-
         st.markdown("### 💧 Water Management")
-
         st.write(
             """
             - Develop urban water bodies.
@@ -110,26 +100,28 @@ def render_recommendations_page(df=None):
         st.metric("Total Observations", len(df))
 
     with col2:
-        st.metric(
-            "Unique Locations",
-            df["location"].nunique()
-        )
+        st.metric("Unique Locations", df["location"].nunique())
 
     with col3:
-        st.metric(
-            "Area Types",
-            df["area_type"].nunique()
-        )
+        st.metric("Area Types", df["area_type"].nunique())
 
     st.divider()
 
-    # Backend integration placeholder
+    # Data-driven results
     st.subheader("Data-driven Recommendations")
 
-    st.info(
-        """
-        Location-specific recommendations based on
-        temperature analysis will be generated here
-        using the backend analysis module.
-        """
+    st.dataframe(
+        get_recommendations(df).rename(
+            columns={"location": "Location", "Difference": "Gap (°C)"}
+        ).round(1),
+        hide_index=True,
+    )
+
+    st.subheader("Built-up Hotspots")
+
+    st.dataframe(
+        get_hotspots(df)[["location", "temperature_c"]].rename(
+            columns={"location": "Location", "temperature_c": "Temperature (°C)"}
+        ).round(1),
+        hide_index=True,
     )
