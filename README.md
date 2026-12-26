@@ -11,9 +11,7 @@ A Streamlit dashboard that compares temperatures between built-up and green area
 - Hotspots and recommendations
 - PDF report with tables, chart, hotspots and recommendations
 
-## In progress
-- Temperature charts
-- Bengaluru heat map
+
 
 ## How to run (Windows)
 Requires Python 3.12 or newer.
