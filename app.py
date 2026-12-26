@@ -9,7 +9,7 @@ from components.insights import render_overview_stats, render_method_note
 from components.dataset_info import render_dataset_info
 from components.data_upload import render_data_upload
 from components.dataset_summary import render_dataset_summary
-from components.header import render_header
+from components.hero3d import render_hero
 from utils.validation import validate_csv
 from components.about_page import render_about_page
 from components.recommendations_page import render_recommendations_page
@@ -80,7 +80,7 @@ upload_notice = st.empty()
 
 if selected_page == "Overview":
 
-    render_header()
+    render_hero(st.session_state["validated_df"])
 
     # Filled after any upload is processed
     cards = st.empty()
