@@ -6,12 +6,13 @@ A Streamlit dashboard that compares temperatures between built-up and green area
 - CSV upload with data validation
 - Average temperature of built-up and green areas
 - Data quality warnings
-- Downloadable PDF location report
-- Hotspots and recommendations
-
-## In progress
-- Temperature charts
+- Temperature comparison, trend and location charts
 - Bengaluru heat map
+- Hotspots and recommendations
+- PDF report with tables, chart, hotspots and recommendations
+
+## Data
+`data/bengaluru_surface_temperature.csv` contains Landsat 8 and 9 land surface temperatures (March to May 2026) from Google Earth Engine, at one built-up and one green point each for Jayanagar, Whitefield and Hebbal. The Jayanagar green point is in Lalbagh. These are surface temperatures, not air temperatures.
 
 ## How to run (Windows)
 Requires Python 3.12 or newer.
