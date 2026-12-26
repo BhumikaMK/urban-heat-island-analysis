@@ -3,7 +3,7 @@ import streamlit as st
 
 def render_data_upload():
 
-    st.subheader("📂 Upload Temperature Dataset")
+    st.subheader("Upload Temperature Dataset")
 
     st.write(
         "Upload a CSV file containing temperature "
@@ -18,6 +18,10 @@ def render_data_upload():
     )
 
     if uploaded_file is not None:
+
+        # Store file information in session state
+        st.session_state["uploaded_file_name"] = uploaded_file.name
+        st.session_state["uploaded_file_bytes"] = uploaded_file.getvalue()
 
         st.success("Dataset uploaded successfully!")
 
