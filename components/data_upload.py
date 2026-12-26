@@ -23,8 +23,6 @@ def render_data_upload():
         st.session_state["uploaded_file_name"] = uploaded_file.name
         st.session_state["uploaded_file_bytes"] = uploaded_file.getvalue()
 
-        st.success("Dataset uploaded successfully!")
-
         col1, col2 = st.columns(2)
 
         with col1:

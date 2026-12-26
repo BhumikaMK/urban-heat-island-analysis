@@ -94,15 +94,19 @@ def render_overview_stats(df):
     st.markdown(f'<div class="cards">{html}</div>', unsafe_allow_html=True)
 
 
-def render_method_note():
+def render_method_note(df):
+    sites = df[["location", "area_type", "latitude", "longitude"]].drop_duplicates()
+    built_up = (sites["area_type"] == "Built-up").sum()
+    green = (sites["area_type"] == "Green").sum()
     with st.expander("Data source and method"):
         st.markdown(
             "- **Source:** Landsat 8 and 9 Collection 2 Level 2, through "
             "Google Earth Engine, March to May 2026.\n"
             "- **Measure:** land surface temperature (ground and roofs), "
             "not air temperature.\n"
-            "- **Sampling:** one built-up and one green point at each of "
-            "three locations; cloudy readings removed.\n"
+            f"- **Sampling:** {built_up} built-up and {green} green points "
+            f"across {sites['location'].nunique()} locations; "
+            "cloudy readings removed.\n"
             "- **Limit:** daytime passes and few points, so results do not "
             "represent whole neighbourhoods."
         )

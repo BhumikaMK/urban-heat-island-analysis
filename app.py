@@ -70,6 +70,9 @@ selected_page = render_sidebar()
 # Dataset limited to the dates chosen in the sidebar
 page_df = render_date_filter(st.session_state["validated_df"])
 
+# Filled at the end, so a rejected upload is reported on every page
+upload_notice = st.empty()
+
 
 # --------------------------------
 # OVERVIEW PAGE
@@ -86,6 +89,9 @@ if selected_page == "Overview":
 
     # CSV Data Upload
 
+    # Remembered so a rejected file does not replace the current name
+    previous_name = st.session_state.get("uploaded_file_name")
+
     with st.expander("Use your own dataset"):
         uploaded_file = render_data_upload()
 
@@ -95,7 +101,9 @@ if selected_page == "Overview":
 
         if errors:
 
-            st.session_state["validated_df"] = None
+            # Keep the data already loaded
+            st.session_state["uploaded_file_name"] = previous_name
+            st.session_state["rejected_file"] = uploaded_file.name
 
             st.error("Dataset validation failed.")
 
@@ -104,6 +112,7 @@ if selected_page == "Overview":
 
         else:
 
+            st.session_state.pop("rejected_file", None)
             st.success("Dataset validation successful!")
 
             df = df.drop_duplicates().reset_index(drop=True)
@@ -124,7 +133,7 @@ if selected_page == "Overview":
             render_overview_stats(df)
 
             if st.session_state.get("uploaded_file_name") == DEFAULT_DATA.name:
-                render_method_note()
+                render_method_note(df)
 
     # Currently Loaded Dataset
 
@@ -212,3 +221,15 @@ elif selected_page == "Recommendations":
 elif selected_page == "About":
 
     render_about_page()
+
+
+# --------------------------------
+# REJECTED UPLOAD NOTICE
+# --------------------------------
+
+if st.session_state.get("rejected_file"):
+    upload_notice.warning(
+        f"{st.session_state['rejected_file']} was not accepted. "
+        f"You are still seeing {st.session_state.get('uploaded_file_name')}. "
+        "Upload a valid file or refresh the page."
+    )
