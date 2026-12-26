@@ -1,19 +1,22 @@
 import streamlit as st
 
 
+ICONS = {
+    "Overview": "dashboard",
+    "Visualizations": "monitoring",
+    "Bengaluru Heat Map": "map",
+    "Recommendations": "eco",
+    "About": "info"
+}
+
+
 def render_sidebar():
 
     with st.sidebar:
 
         st.markdown(
-            """
-            <h2 style="color:#2E8B57;">
-                🌿 Urban Heat
-            </h2>
-            <p style="color:gray;">
-                Island Analysis
-            </p>
-            """,
+            '<div class="brand">Urban Heat Intelligence'
+            '<span>Bengaluru</span></div>',
             unsafe_allow_html=True
         )
 
@@ -30,7 +33,8 @@ def render_sidebar():
                 "Recommendations",
                 "About"
             ],
-            label_visibility="collapsed"
+            label_visibility="collapsed",
+            format_func=lambda page: f":material/{ICONS[page]}: {page}"
         )
 
         st.divider()

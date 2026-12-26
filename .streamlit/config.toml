@@ -1,13 +1,9 @@
 [theme]
-
-base = "light"
-
-primaryColor = "#2E7D52"
-
-backgroundColor = "#F7FAF7"
-
-secondaryBackgroundColor = "#EAF2EB"
-
-textColor = "#243B2D"
-
-font = "sans serif"
+base = "dark"
+primaryColor = "#2ec4a6"
+backgroundColor = "#0e1525"
+secondaryBackgroundColor = "#17213a"
+textColor = "#e8edf7"
+borderColor = "#2a3757"
+font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+baseRadius = "0.6rem"

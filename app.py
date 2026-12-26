@@ -1,4 +1,10 @@
+from io import BytesIO
+from pathlib import Path
+
 import streamlit as st
+
+from components.theme import apply_theme
+from components.insights import render_overview_stats, render_method_note
 
 from components.dataset_info import render_dataset_info
 from components.data_upload import render_data_upload
@@ -14,7 +20,7 @@ from components.sidebar import render_sidebar
 from components.date_filter import render_date_filter
 from components.heat_layer import render_heat_layer
 
-from backend.analysis import area_averages, location_summary, quality_warnings
+from backend.analysis import location_summary, quality_warnings
 from backend.report import build_pdf
 
 
@@ -37,47 +43,22 @@ st.set_page_config(
 if "validated_df" not in st.session_state:
     st.session_state["validated_df"] = None
 
+# Start with the satellite data, so visitors see results without uploading
+DEFAULT_DATA = Path(__file__).parent / "data" / "bengaluru_surface_temperature.csv"
+
+if st.session_state["validated_df"] is None and DEFAULT_DATA.exists():
+    default_df, default_errors = validate_csv(BytesIO(DEFAULT_DATA.read_bytes()))
+
+    if not default_errors:
+        st.session_state["validated_df"] = default_df
+        st.session_state["uploaded_file_name"] = DEFAULT_DATA.name
+
 
 # --------------------------------
-# CUSTOM CSS
+# THEME
 # --------------------------------
 
-st.markdown(
-    """
-    <style>
-
-    .stApp {
-        background-color: #F7FAF7;
-    }
-
-    h1, h2, h3 {
-        color: #234B35;
-    }
-
-    [data-testid="stMetric"] {
-        background-color: #EAF2EB;
-        padding: 22px;
-        border-radius: 14px;
-        border: 1px solid #D5E5D8;
-    }
-
-    [data-testid="stMetricValue"] {
-        color: #234B35;
-        font-weight: 700;
-    }
-
-    [data-testid="stSidebar"] {
-        background-color: #EDF4EE;
-    }
-
-    hr {
-        border-color: #D5E5D8;
-    }
-
-    </style>
-    """,
-    unsafe_allow_html=True
-)
+apply_theme()
 
 
 # --------------------------------
@@ -98,30 +79,15 @@ if selected_page == "Overview":
 
     render_header()
 
-    # Placeholder for temperature metric cards
+    # Filled after any upload is processed
     cards = st.empty()
-
-    st.divider()
-
-    st.subheader("Project Overview")
-
-    st.write(
-        """
-        Urban Heat Island is a phenomenon in which
-        urban areas experience higher temperatures
-        than surrounding less-developed areas.
-
-        This application analyses temperature patterns,
-        compares built-up and green areas and provides
-        environmental insights for sustainable urban planning.
-        """
-    )
 
     st.divider()
 
     # CSV Data Upload
 
-    uploaded_file = render_data_upload()
+    with st.expander("Use your own dataset"):
+        uploaded_file = render_data_upload()
 
     if uploaded_file is not None:
 
@@ -147,8 +113,6 @@ if selected_page == "Overview":
 
             render_dataset_summary(df)
 
-    # Fill the temperature cards
-
     df = st.session_state["validated_df"]
 
     with cards.container():
@@ -157,14 +121,10 @@ if selected_page == "Overview":
             render_metric_cards()
 
         else:
-            result = area_averages(df)
+            render_overview_stats(df)
 
-            render_metric_cards(
-                *[
-                    "-- °C" if value is None else f"{value:.1f} °C"
-                    for value in result.values()
-                ]
-            )
+            if st.session_state.get("uploaded_file_name") == DEFAULT_DATA.name:
+                render_method_note()
 
     # Currently Loaded Dataset
 
@@ -231,7 +191,7 @@ elif selected_page == "Bengaluru Heat Map":
 
     render_heat_map_page(df)
 
-    render_heat_layer()
+    render_heat_layer(page_df)
 
 
 # --------------------------------
