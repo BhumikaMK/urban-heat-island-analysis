@@ -37,6 +37,9 @@ CSS = """
 .card.High { border-left-color: #ff5a4f; }
 .card.Medium { border-left-color: #f28c38; }
 @media (max-width: 900px) { .hero { padding: 1.8rem 1.2rem; } }
+[data-testid="stMetricValue"] { font-size: 1.5rem; }
+[data-testid="stMetric"] { padding: .8rem; }
+[data-testid="stMetricDelta"] { font-size: .7rem; }
 </style>
 """
 
